@@ -1,0 +1,427 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized store administrator record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "role": { "type": "string", "enum": ["admin", "owner"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global store identity, legal CNPJ info, and conservative delivery parameters",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "maxLength": 100 },
+        "legalName": { "type": "string", "maxLength": 160 },
+        "cnpj": { "type": "string", "maxLength": 20 },
+        "supportEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "supportPhone": { "type": "string", "maxLength": 30 },
+        "businessAddress": { "type": "string", "maxLength": 280 },
+        "internalHandlingBusinessDays": { "type": "number" },
+        "safetyMarginDays": { "type": "number" },
+        "maxAllowedDeliveryDays": { "type": "number" },
+        "flatShippingFee": { "type": "number" },
+        "freeShippingThreshold": { "type": "number" },
+        "defaultPaymentFeePercent": { "type": "number" },
+        "defaultOperationalCost": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "storeName",
+        "internalHandlingBusinessDays",
+        "safetyMarginDays",
+        "maxAllowedDeliveryDays",
+        "flatShippingFee",
+        "freeShippingThreshold",
+        "updatedAt"
+      ]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Authorized dropshipping supplier profile (admin only)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "platform": { "type": "string", "enum": ["AliExpress", "Temu", "Fornecedor Nacional", "Outro"] },
+        "storeUrl": { "type": "string", "maxLength": 500 },
+        "authorized": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["ativo", "pausado", "bloqueado"] },
+        "defaultProcessingDays": { "type": "number" },
+        "defaultShippingMinDays": { "type": "number" },
+        "defaultShippingMaxDays": { "type": "number" },
+        "shippingMethod": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "lastVerifiedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "platform",
+        "authorized",
+        "status",
+        "defaultProcessingDays",
+        "defaultShippingMinDays",
+        "defaultShippingMaxDays",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Public storefront menswear product (no supplier cost or URL exposed)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "images": { "type": "array" },
+        "sizes": { "type": "array" },
+        "colors": { "type": "array" },
+        "salePrice": { "type": "number" },
+        "compareAtPrice": { "type": "number" },
+        "available": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "isNew": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "supplierAuthorized": { "type": "boolean" },
+        "supplierStatus": { "type": "string", "enum": ["ativo", "pausado", "bloqueado"] },
+        "deliveryCalc": { "type": "object" },
+        "careAndReturns": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "category",
+        "description",
+        "images",
+        "sizes",
+        "colors",
+        "salePrice",
+        "available",
+        "published",
+        "supplierAuthorized",
+        "supplierStatus",
+        "deliveryCalc",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductCost": {
+      "title": "ProductCost",
+      "description": "Private supplier link, cost breakdown, and margin control (admin only)",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierName": { "type": "string", "maxLength": 140 },
+        "supplierUrl": { "type": "string", "maxLength": 600 },
+        "purchaseCost": { "type": "number" },
+        "supplierShippingCost": { "type": "number" },
+        "estimatedTaxes": { "type": "number" },
+        "paymentFeePercent": { "type": "number" },
+        "operationalCost": { "type": "number" },
+        "desiredMarginPercent": { "type": "number" },
+        "calculatedMinPrice": { "type": "number" },
+        "estimatedProfit": { "type": "number" },
+        "lastPriceUpdateAt": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "productId",
+        "supplierId",
+        "supplierName",
+        "supplierUrl",
+        "purchaseCost",
+        "supplierShippingCost",
+        "estimatedTaxes",
+        "paymentFeePercent",
+        "operationalCost",
+        "desiredMarginPercent",
+        "calculatedMinPrice",
+        "estimatedProfit",
+        "updatedAt"
+      ]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "discountType": { "type": "string", "enum": ["percent", "fixed"] },
+        "discountValue": { "type": "number" },
+        "minOrderValue": { "type": "number" },
+        "maxUses": { "type": "number" },
+        "usedCount": { "type": "number" },
+        "active": { "type": "boolean" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountType", "discountValue", "minOrderValue", "usedCount", "active", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile (LGPD isolated PII)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "fullName": { "type": "string", "maxLength": 140 },
+        "cpf": { "type": "string", "maxLength": 14 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "role": { "type": "string", "enum": ["customer"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "role", "createdAt", "updatedAt"]
+    },
+    "CustomerAddress": {
+      "title": "CustomerAddress",
+      "description": "Saved Brazilian shipping address for customer",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 60 },
+        "cep": { "type": "string", "maxLength": 10 },
+        "street": { "type": "string", "maxLength": 180 },
+        "number": { "type": "string", "maxLength": 20 },
+        "complement": { "type": "string", "maxLength": 120 },
+        "neighborhood": { "type": "string", "maxLength": 100 },
+        "city": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 2 },
+        "isDefault": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "cep", "street", "number", "neighborhood", "city", "state", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order with payment and fulfillment state machine",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderCode": { "type": "string", "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "lookupKey": { "type": "string", "maxLength": 64, "pattern": "^[a-f0-9]+$" },
+        "customerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customer": { "type": "object" },
+        "shippingAddress": { "type": "object" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "shippingFee": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["pix_cora", "boleto_cora", "cartao_gateway"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "refused", "cancelled", "refund_requested", "refunded"] },
+        "paymentProviderId": { "type": "string", "maxLength": 120 },
+        "installments": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "aguardando_pagamento",
+            "pagamento_aprovado",
+            "aguardando_compra_fornecedor",
+            "produto_comprado",
+            "em_preparacao",
+            "enviado",
+            "em_transito",
+            "saiu_para_entrega",
+            "entregue",
+            "atrasado",
+            "cancelado",
+            "reembolso_solicitado",
+            "reembolsado"
+          ]
+        },
+        "trackingCode": { "type": "string", "maxLength": 80 },
+        "shippingCarrier": { "type": "string", "maxLength": 80 },
+        "supplierPurchaseConfirmed": { "type": "boolean" },
+        "supplierOrderNumber": { "type": "string", "maxLength": 100 },
+        "estimatedMinDays": { "type": "number" },
+        "estimatedMaxDays": { "type": "number" },
+        "estimatedMinDate": { "type": "string", "maxLength": 40 },
+        "estimatedMaxDate": { "type": "string", "maxLength": 40 },
+        "estimatedProfit": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "orderCode",
+        "lookupKey",
+        "customerUid",
+        "customer",
+        "shippingAddress",
+        "items",
+        "subtotal",
+        "discount",
+        "shippingFee",
+        "total",
+        "paymentMethod",
+        "paymentStatus",
+        "status",
+        "estimatedMinDays",
+        "estimatedMaxDays",
+        "estimatedMinDate",
+        "estimatedMaxDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderHistoryEvent": {
+      "title": "OrderHistoryEvent",
+      "description": "Immutable timeline entry for an order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "maxLength": 60 },
+        "note": { "type": "string", "maxLength": 600 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorRole": { "type": "string", "enum": ["customer", "admin", "system"] },
+        "isInternal": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "status", "note", "actorUid", "actorRole", "isInternal", "createdAt"]
+    },
+    "TrackingSummary": {
+      "title": "TrackingSummary",
+      "description": "Non-PII public lookup record keyed by SHA-256(orderCode:email)",
+      "type": "object",
+      "properties": {
+        "orderCode": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "maxLength": 60 },
+        "paymentStatus": { "type": "string", "maxLength": 40 },
+        "trackingCode": { "type": "string", "maxLength": 80 },
+        "shippingCarrier": { "type": "string", "maxLength": 80 },
+        "estimatedMinDate": { "type": "string", "maxLength": 40 },
+        "estimatedMaxDate": { "type": "string", "maxLength": 40 },
+        "itemCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderCode", "status", "paymentStatus", "estimatedMinDate", "estimatedMaxDate", "itemCount", "updatedAt"]
+    },
+    "SupportRequest": {
+      "title": "SupportRequest",
+      "description": "Customer exchange, return, cancellation, or refund request",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderCode": { "type": "string", "maxLength": 40 },
+        "customerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["troca", "devolucao", "reembolso", "cancelamento"] },
+        "reason": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["aberta", "em_analise", "aprovada", "recusada", "concluida"] },
+        "adminResponse": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "orderCode", "customerUid", "type", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified customer review (moderated by admin)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "customerUid": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 80 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "orderId", "customerUid", "customerName", "rating", "comment", "approved", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and error log (admin only)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 100 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1500 },
+        "level": { "type": "string", "enum": ["info", "warning", "error"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "action", "entityType", "entityId", "details", "level", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Public store configuration and conservative delivery parameters"
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Private dropshipping supplier directory"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public menswear catalog without supplier URLs or costs"
+    },
+    "/productCosts/{productId}": {
+      "schema": { "$ref": "#/entities/ProductCost" },
+      "description": "Private product supplier URL, purchase cost, taxes, and profit margins"
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Discount coupons"
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profiles (LGPD)"
+    },
+    "/users/{uid}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/CustomerAddress" },
+      "description": "Private customer shipping addresses"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders"
+    },
+    "/orders/{orderId}/history/{eventId}": {
+      "schema": { "$ref": "#/entities/OrderHistoryEvent" },
+      "description": "Immutable order timeline audit events"
+    },
+    "/tracking/{lookupKey}": {
+      "schema": { "$ref": "#/entities/TrackingSummary" },
+      "description": "Non-PII order tracking summaries keyed by SHA-256(orderCode:email)"
+    },
+    "/supportRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/SupportRequest" },
+      "description": "Exchange, return, cancellation, and refund requests"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified customer product reviews"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin and system error logs"
+    }
+  }
+}

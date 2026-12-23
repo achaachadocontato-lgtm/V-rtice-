@@ -1,0 +1,6 @@
+{
+  "name": "VÉRTICE — Moda Masculina",
+  "description": "Loja virtual premium de moda masculina com operação estruturada de dropshipping, cálculo conservador de prazos, integração oficial Cora API v2 (mTLS + Pix/Boleto + Webhooks), painel administrativo e área do cliente.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
